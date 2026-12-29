@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-M48Z73PC');</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tekitodsci のアプリ</title>
+<meta name="description" content="ネットワークの考え方で、Wikipediaや株価、企業のつながりを読むアプリ集。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#141413);--panel:light-dark(#fff,#1d1d1b);--ink:light-dark(#1b1a18,#ebe9e4);--sub:light-dark(#615e58,#a6a39c);--line:light-dark(#dcd9d2,#33322f)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:48px 20px 40px}
+h1{font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900;font-size:clamp(30px,6vw,44px);line-height:1.15;margin:0 0 10px}
+.lead{color:var(--sub);margin:0 0 36px}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr));gap:16px}
+a.app{display:flex;gap:16px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;color:inherit;text-decoration:none;transition:transform .15s,border-color .15s}
+a.app:hover{transform:translateY(-2px);border-color:var(--c)}
+a.app:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+a.app svg{flex:none;width:56px;height:56px}
+a.app h2{font-family:"Zen Kaku Gothic New",sans-serif;font-size:21px;margin:0 0 4px;line-height:1.25}
+a.app p{margin:0;font-size:14px;color:var(--sub);line-height:1.6}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--c);margin-bottom:2px}
+footer{max-width:860px;margin:0 auto;padding:16px 20px 40px;font-size:12.5px;color:var(--sub)}
+footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){a.app{transition:none}}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M48Z73PC"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<main>
+  <h1>つながりで読む</h1>
+  <p class="lead">記事どうし、株価どうし、会社どうしのつながりを網にして、ふつうの一覧では見えないものを探すアプリです。どれもブラウザだけで動きます。</p>
+  <div class="apps">
+    <a class="app" href="/wikipedia-net/" style="--c:#2f6fc0">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><g stroke="#2f6fc0" stroke-width="2" opacity=".6"><line x1="28" y1="28" x2="10" y2="14"/><line x1="28" y1="28" x2="46" y2="12"/><line x1="28" y1="28" x2="44" y2="42"/><line x1="28" y1="28" x2="12" y2="44"/><line x1="10" y1="14" x2="12" y2="44"/></g><circle cx="28" cy="28" r="8" fill="#2f6fc0"/><circle cx="10" cy="14" r="4" fill="#2f6fc0"/><circle cx="46" cy="12" r="5" fill="#2f6fc0"/><circle cx="44" cy="42" r="4" fill="#2f6fc0"/><circle cx="12" cy="44" r="5" fill="#2f6fc0"/></svg>
+      <div><span class="tag">Wikipedia</span><h2>ウィキペディアの網</h2><p>記事からリンクをたどって網を広げ、中心の記事、話題の橋渡し役、意外なつながりを探します。</p></div>
+    </a>
+    <a class="app" href="/stock-net/" style="--c:#2b8a3e">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><polyline points="4,40 14,30 22,34 32,18 42,24 52,10" fill="none" stroke="#2b8a3e" stroke-width="3" stroke-linejoin="round"/><polyline points="4,46 14,38 22,42 32,28 42,32 52,20" fill="none" stroke="#2b8a3e" stroke-width="3" stroke-linejoin="round" opacity=".45"/></svg>
+      <div><span class="tag">株価</span><h2>値動きのつながり</h2><p>株価の値動きが似ている銘柄を網にし、保有の分散が実質何銘柄分かを確かめます。</p></div>
+    </a>
+    <a class="app" href="/stock-net/opposites.html" style="--c:#c62828">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><polyline points="4,12 16,20 28,16 40,32 52,40" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round"/><polyline points="4,44 16,36 28,40 40,24 52,16" fill="none" stroke="#c62828" stroke-width="3" stroke-linejoin="round" opacity=".45"/></svg>
+      <div><span class="tag">株価・米国株</span><h2>逆の動きさがし</h2><p>S&amp;P500の約500銘柄から、値動きが逆になりやすい組み合わせを探します。</p></div>
+    </a>
+    <a class="app" href="/stock-net/companies.html" style="--c:#8e3fb5">
+      <svg viewBox="0 0 56 56" aria-hidden="true"><g stroke-width="3"><line x1="14" y1="16" x2="42" y2="16" stroke="#2f6fc0"/><line x1="14" y1="16" x2="28" y2="42" stroke="#d9730d"/><line x1="42" y1="16" x2="28" y2="42" stroke="#8e3fb5"/></g><circle cx="14" cy="16" r="7" fill="#8e3fb5"/><circle cx="42" cy="16" r="7" fill="#8e3fb5"/><circle cx="28" cy="42" r="7" fill="#8e3fb5"/></svg>
+      <div><span class="tag">有価証券報告書</span><h2>企業のつながり</h2><p>大株主と政策保有株式から、日本企業4,000社あまりの資本のつながりと持ち合いをたどります。</p></div>
+    </a>
+  </div>
+</main>
+<footer>どのアプリも、過去のデータを整理して示すもので、投資の判断を勧めるものではありません。利用のされ方を知るため、Google アナリティクスを使っています（<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用について</a>）。</footer>
+</body>
+</html>
