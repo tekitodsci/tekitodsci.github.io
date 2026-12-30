@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-M48Z73PC');</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>値上がりの波紋</title>
+<meta name="description" content="首都圏の地価公示の地点を1995年から1年ずつたどり、値上がりと値下がりが都心から郊外へどう広がったかを地図の動きで見るページ。">
+<meta property="og:title" content="値上がりの波紋"><meta property="og:description" content="30年分の地価公示で、値上がりの波が都心から郊外へ広がる様子を見る。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#131312);--panel:light-dark(#fff,#1c1c1a);--ink:light-dark(#1b1a18,#ebe9e4);--sub:light-dark(#605c55,#a6a29a);--line:light-dark(#dcd8d0,#33322f);--acc:light-dark(#b3261e,#ff8a80);--mid:light-dark(#ece9e2,#2a2a28)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;margin:0;line-height:1.2}
+button,input,select{font:inherit;color:inherit}
+button,select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:38px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:14px 18px 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+a.home{flex:0 0 100%;display:inline-flex;align-items:center;gap:7px;width:max-content;font-size:13px;font-weight:700;color:var(--sub);text-decoration:none;margin-bottom:-4px}
+a.home svg{width:20px;height:20px;flex:none}a.home:hover{color:var(--ink)}
+header h1{font-size:26px;font-weight:900;margin-right:auto}
+header h1 small{display:block;font-size:13px;font-weight:500;color:var(--sub);margin-top:4px;font-family:inherit}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13.5px}
+#yearBar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 18px;border-bottom:1px solid var(--line)}
+#yearBig{font:900 30px/1 "Zen Kaku Gothic New",sans-serif;min-width:4.2em;font-variant-numeric:tabular-nums}
+#yearBig small{font-size:14px;font-weight:700;color:var(--sub);margin-left:6px}
+#year{flex:1 1 240px;accent-color:var(--acc)}
+#play{font-weight:700;min-width:6em}
+#status{padding:6px 18px;font-size:13px;color:var(--sub);min-height:30px;border-bottom:1px solid var(--line)}
+#status.err{color:#c62828}
+main{display:grid;grid-template-columns:minmax(0,1fr) 430px;height:calc(100vh - 250px);min-height:560px}
+#mapWrap{position:relative;overflow:hidden;border-right:1px solid var(--line)}
+#mapWrap.drag{outline:3px dashed var(--acc);outline-offset:-8px}
+#map{width:100%;height:100%;display:block;touch-action:none}
+#map circle{cursor:pointer}
+#map circle.sel{stroke:var(--ink);stroke-width:2.5}
+#map .ring{fill:none;stroke:var(--sub);stroke-dasharray:3 4;opacity:.5}
+#map .ringT{fill:var(--sub);font-size:11px}
+#map text.lb{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;font-weight:700;pointer-events:none}
+#cap{position:absolute;left:12px;top:10px;right:12px;font-size:13px;color:var(--sub);pointer-events:none}
+#scale{position:absolute;right:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;width:220px}
+#scale .bar{height:10px;border-radius:5px;margin:4px 0 2px}
+#scale .ends{display:flex;justify-content:space-between;color:var(--sub)}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);padding:24px}
+#empty h2{font-size:30px;color:var(--ink);margin-bottom:10px}
+aside{overflow:auto;background:var(--panel)}
+aside section{padding:14px 18px;border-bottom:1px solid var(--line)}
+#art h2{font-size:21px}
+#art .meta{font-size:13px;color:var(--sub);margin:4px 0 8px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-size:12px;color:var(--sub);margin:8px 0}
+.big b{display:block;font:800 20px/1.2 "Zen Kaku Gothic New",sans-serif;color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 2px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+#panel{padding:14px 18px}
+p.lead{font-size:13px;color:var(--sub);margin:0 0 10px}
+#heat rect.c{cursor:pointer}#heat rect.c:hover{stroke:var(--ink);stroke-width:1.5}
+#heat text{font-size:10.5px;fill:var(--sub)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.list .v{font-variant-numeric:tabular-nums;font-weight:800}
+.t{background:none;border:0;padding:0;min-height:0;text-align:left;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.t small{font-weight:500;color:var(--sub);margin-left:4px}
+footer{padding:8px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+#guide{width:min(680px,calc(100vw - 24px));max-height:min(86vh,900px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 12px 40px rgb(0 0 0/.25)}
+#guide::backdrop{background:rgb(0 0 0/.35)}
+#guide .gh{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+#guide .gh h2{font-size:20px;margin:0 auto 0 0}
+#guide .gb{padding:6px 20px 20px;font-size:14.5px;line-height:1.75}
+#guide h3{font-size:16px;margin:18px 0 4px}#guide p{margin:0 0 6px}#guide ul{margin:4px 0 6px;padding-left:1.2em}
+#guide .warn{border-left:3px solid var(--line);padding-left:10px;color:var(--sub)}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#mapWrap{height:58vh;border-right:0;border-bottom:1px solid var(--line)}#scale{width:180px}}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M48Z73PC"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<header>
+  <a class="home" href="/" aria-label="つながりで読む（アプリの一覧へ）"><svg viewBox="0 0 20 20" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6"><line x1="5" y1="6" x2="15" y2="6"/><line x1="5" y1="6" x2="10" y2="15"/><line x1="15" y1="6" x2="10" y2="15"/></g><circle cx="5" cy="6" r="2.8" fill="#2f6fc0"/><circle cx="15" cy="6" r="2.8" fill="#2b8a3e"/><circle cx="10" cy="15" r="2.8" fill="#8e3fb5"/></svg>つながりで読む</a>
+  <h1>値上がりの波紋<small>首都圏の地価公示を1995年から1年ずつたどり、値上がりの波の広がりを見る</small></h1>
+  <div class="ctl">
+    <label>用途 <select id="use"><option value="0">住宅地</option><option value="1">商業地</option><option value="a">すべて</option></select></label>
+    <label>色で見る <select id="mode"><option value="yoy">前年からの変化</option><option value="cum">基準の年からの変化</option></select></label>
+    <label id="baseL" hidden>基準の年 <select id="base"></select></label>
+    <button type="button" id="guideBtn" style="font-weight:700">読むときのヒント</button>
+    <button id="fileBtn" type="button">データを読み込む</button><input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+<div id="yearBar"><button type="button" id="play">▶ 再生</button><div id="yearBig">—</div><input type="range" id="year" min="0" max="0" value="0" aria-label="年"></div>
+<div id="status">データを読み込んでいます…</div>
+<main>
+  <div id="mapWrap">
+    <svg id="map" aria-label="首都圏の地価公示の地点の地図"></svg>
+    <div id="cap"></div>
+    <div id="scale" hidden><div id="scaleT"></div><div class="bar" id="scaleBar"></div><div class="ends"><span id="scaleLo"></span><span>0</span><span id="scaleHi"></span></div></div>
+    <div id="empty"><div><h2>30年の地価を、波で見る</h2><p style="margin:0">▶を押すと、1995年から1年ずつ、値上がり（赤）と値下がり（青）が地図の上を動きます。</p></div></div>
+  </div>
+  <aside>
+    <section id="art"></section>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="panel"></div>
+  </aside>
+</main>
+<footer>このサービスは、国土交通省不動産情報ライブラリのAPI機能を使用していますが、提供情報の最新性、正確性、完全性等が保証されたものではありません。
+出典：<span id="srcNote">国土交通省「不動産情報ライブラリ」（国土交通省地価公示）</span>。地価公示は毎年1月1日時点の価格です。
+利用のされ方を知るため、Google アナリティクスを使っています（<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用について</a>）。</footer>
+
+<dialog id="guide" aria-labelledby="guideTitle"><div class="gh"><h2 id="guideTitle">読むときのヒント</h2><button type="button" class="gclose">閉じる</button></div><div class="gb">
+<h3>地価公示とは</h3>
+<p>国が毎年1月1日時点で、決まった地点（標準地）の土地の値段を不動産鑑定士の評価にもとづいて公表するものです。実際の売買の値段ではなく、「この土地を普通に売り買いしたらいくらか」という目安です。年に1回なので、年の途中の動きは次の年に出ます。</p>
+<h3>2つの色の見方</h3>
+<ul>
+<li><b>前年からの変化</b>：その年に、どこが上がりどこが下がったか。波がいつ、どこへ動いたかを見るのに向いています。</li>
+<li><b>基準の年からの変化</b>：選んだ年（たとえば2013年）から今までに、合わせてどれだけ変わったか。長い目で見た勝ち負けを見るのに向いています。</li>
+</ul>
+<h3>30年の大きな流れ</h3>
+<ul>
+<li><b>1990年代〜2005年ごろ</b>：バブル崩壊後の長い値下がり。ほぼ全域が青になります。</li>
+<li><b>2006〜2008年</b>：都心から上がる「ミニバブル」。波は郊外まで届く前にリーマン・ショックで止まります。</li>
+<li><b>2009〜2012年</b>：ふたたび全域で値下がり。</li>
+<li><b>2013年以降</b>：金融緩和とともに都心から上がり始め、年を追って外へ広がります。どこで波が止まっているかが読みどころです。</li>
+</ul>
+<h3>波紋の図（距離×年）</h3>
+<p>右の「波紋の図」は、東京駅からの距離ごとに、その年の地点の変化の中央値を並べたものです。赤い帯が左上（近く・早い年）から右下（遠く・遅い年）へ斜めに伸びていれば、波が外へ広がったことを示します。</p>
+<h3>気をつけること</h3>
+<p class="warn">地点は年によって入れ替わります（新しく選ばれる、廃止される）。ある地点の値段は、その地点の土地の値段で、街全体の平均ではありません。将来の値動きを示すものでもありません。</p>
+</div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const track=(event,params={})=>{try{(window.dataLayer=window.dataLayer||[]).push({event,...params})}catch(e){}};
+function status(m,err){$('status').textContent=m;$('status').classList.toggle('err',!!err)}
+const BANDS=[[0,5],[5,10],[10,15],[15,20],[20,30],[30,40],[40,60],[60,999]];
+const st=s=>s?String(s).replace(/駅$/,''):'';
+const S={d:null,yi:0,use:'0',mode:'yoy',base:null,sel:null,tab:'heat',timer:null};
+let P,Y,proj,K=1;
+
+/* ---------- データ ---------- */
+function useData(d,label){
+  if(!d||!Array.isArray(d.points)||!Array.isArray(d.years))throw new Error('hamon.json の形式ではありません');
+  S.d=d;P=d.points;Y=d.years;S.sel=null;
+  $('year').max=Y.length-1;S.yi=Y.length-1;$('year').value=S.yi;
+  $('base').innerHTML=Y.slice(0,-1).map((y,i)=>`<option value="${i}"${y===2013?' selected':''}>${y}年</option>`).join('');
+  S.base=Math.max(0,Y.indexOf(2013));
+  $('srcNote').textContent=d.source;
+  status(`${label}：首都圏の地価公示 ${P.length}地点、${Y[0]}〜${Y[Y.length-1]}年（作成 ${d.generated}）`);
+  track('load_data',{ticker_count:P.length,page:'hamon'});
+  $('empty').hidden=true;$('scale').hidden=false;drawMap();update();
+}
+const useOK=i=>S.use==='a'||String(P[i][2])===S.use;
+const price=(i,yi)=>P[i][7][yi];
+function change(i,yi){
+  if(S.mode==='yoy'){const a=price(i,yi-1),b=price(i,yi);return a&&b?b/a-1:null}
+  const a=price(i,S.base),b=price(i,yi);return a&&b&&yi>S.base?b/a-1:null;
+}
+const lim=()=>S.mode==='yoy'?.12:.8;
+const col=v=>v==null?null:d3.interpolateRdBu(.5-Math.max(-1,Math.min(1,v/lim()))/2);
+const pct=v=>v==null?'—':(v>0?'+':'')+(v*100).toFixed(1)+'%';
+
+/* ---------- 地図 ---------- */
+const svg=d3.select('#map'),root=svg.append('g'),gR=root.append('g'),gD=root.append('g'),gL=root.append('g');
+const zoom=d3.zoom().scaleExtent([1,16]).on('zoom',e=>{root.attr('transform',e.transform);K=e.transform.k;gD.selectAll('circle').attr('r',2.6/Math.sqrt(K));gL.selectAll('text').attr('font-size',13/K).attr('stroke-width',3.5/K);gR.selectAll('text').attr('font-size',11/K)});
+svg.call(zoom).on('dblclick.zoom',null);
+function drawMap(){
+  const r=svg.node().getBoundingClientRect();
+  proj=d3.geoMercator().fitExtent([[20,36],[r.width-20,r.height-20]],{type:'MultiPoint',coordinates:P.map(p=>[p[0],p[1]])});
+  const c=proj([139.7671,35.6812]),k1=proj([139.7671+1/91,35.6812])[0]-c[0];
+  gR.selectAll('*').remove();
+  for(const km of [10,20,40,60]){gR.append('circle').attr('class','ring').attr('cx',c[0]).attr('cy',c[1]).attr('r',km*k1);gR.append('text').attr('class','ringT').attr('x',c[0]+km*k1*.71+3).attr('y',c[1]-km*k1*.71).text(km+'km')}
+  gD.selectAll('circle').data(P.map((p,i)=>i)).join('circle').attr('cx',i=>proj([P[i][0],P[i][1]])[0]).attr('cy',i=>proj([P[i][0],P[i][1]])[1]).attr('r',2.6)
+    .on('click',(e,i)=>{e.stopPropagation();select(i)}).append('title').text(i=>`${P[i][3]}${P[i][4]}（${st(P[i][5])}駅）`);
+  svg.call(zoom.transform,d3.zoomIdentity);
+}
+function paint(){
+  const yi=S.yi;
+  gD.selectAll('circle').attr('fill',i=>col(change(i,yi))||'var(--mid)').attr('display',i=>useOK(i)&&price(i,yi)?null:'none').classed('sel',i=>i===S.sel);
+  gD.selectAll('circle.sel').raise();
+  $('yearBig').innerHTML=`${Y[yi]}<small>年1月1日</small>`;
+  $('scaleT').textContent=S.mode==='yoy'?'前年からの変化':`${Y[S.base]}年からの変化`;
+  $('scaleLo').textContent='−'+(lim()*100)+'%';$('scaleHi').textContent='+'+(lim()*100)+'%';
+  $('scaleBar').style.background=`linear-gradient(90deg,${d3.range(0,1.01,.1).map(t=>d3.interpolateRdBu(1-t)).join(',')})`;
+  $('cap').textContent=`赤は値上がり、青は値下がり。点線の円は東京駅からの距離`;
+  gL.selectAll('text').data(S.sel!=null?[S.sel]:[]).join('text').attr('class','lb').attr('x',i=>proj([P[i][0],P[i][1]])[0]+6/K).attr('y',i=>proj([P[i][0],P[i][1]])[1]-6/K).attr('font-size',13/K).attr('stroke-width',3.5/K).text(i=>P[i][4]||P[i][3]);
+}
+svg.on('click',()=>{if(S.sel==null)return;S.sel=null;update()});
+
+/* ---------- 地点・年の欄 ---------- */
+const tb=i=>`<button class="t" data-sel="${i}">${esc(P[i][3])}${esc(P[i][4])}<small>${P[i][5]?esc(st(P[i][5]))+'駅・':''}${P[i][6]}km</small></button>`;
+function summary(yi){
+  const ch=P.map((p,i)=>i).filter(i=>useOK(i)).map(i=>{const a=price(i,yi-1),b=price(i,yi);return a&&b?b/a-1:null}).filter(v=>v!=null);
+  return{med:d3.median(ch),up:ch.length?ch.filter(v=>v>0).length/ch.length:null,n:ch.length};
+}
+function renderArt(){
+  const box=$('art');
+  if(!S.d){box.innerHTML='<p class="lead" style="margin:0">データを読み込むと、ここに年ごとのまとめが出ます。</p>';return}
+  const yi=S.yi;
+  if(S.sel==null){const s=summary(yi);
+    box.innerHTML=`<h2>${Y[yi]}年の首都圏（${$('use').selectedOptions[0].text}）</h2>
+     <div class="big"><div>前年からの変化<br>（中央値）<b>${pct(s.med)}</b></div><div>上がった地点の<br>割合<b>${s.up==null?'—':(s.up*100).toFixed(0)+'%'}</b></div><div>比べた地点<br>&nbsp;<b>${s.n}</b></div></div>
+     <p class="lead" style="margin:0">地図の点を押すと、その地点の30年の値段の動きが出ます。</p>`;return}
+  const i=S.sel,ps=P[i][7],valid=ps.map((v,k)=>[Y[k],v]).filter(x=>x[1]);
+  const first=valid[0],last=valid[valid.length-1],cur=price(i,yi);
+  box.innerHTML=`<h2>${esc(P[i][3])}${esc(P[i][4])}</h2><div class="meta">${esc((S.d.uses||[])[P[i][2]]||'その他')} ・ ${P[i][5]?esc(st(P[i][5]))+'駅 ・ ':''}東京駅から${P[i][6]}km</div>
+   <div class="big"><div>${Y[yi]}年の値段<b>${cur?(cur/1e4).toFixed(1)+'万':'—'}</b>円/㎡</div><div>前年から<b>${pct(price(i,yi-1)&&cur?cur/price(i,yi-1)-1:null)}</b></div><div>${first[0]}年から<b>${pct(last[1]/first[1]-1)}</b>${last[0]}年まで</div></div>
+   <svg id="spark" width="100%" height="120" aria-label="値段の動き"></svg>`;
+  const el=d3.select('#spark'),W=el.node().getBoundingClientRect().width||380,H=120,x=d3.scaleLinear().domain([Y[0],Y[Y.length-1]]).range([30,W-8]),yv=d3.scaleLinear().domain([0,d3.max(valid,d=>d[1])*1.08]).range([H-18,6]);
+  el.append('g').attr('transform',`translate(0,${H-18})`).call(d3.axisBottom(x).ticks(6).tickFormat(d3.format('d')).tickSizeOuter(0)).call(g=>g.selectAll('text').style('fill','var(--sub)')).call(g=>g.selectAll('line,path').style('stroke','var(--line)'));
+  el.append('g').attr('transform','translate(30,0)').call(d3.axisLeft(yv).ticks(3).tickFormat(v=>(v/1e4)+'万').tickSizeOuter(0)).call(g=>g.selectAll('text').style('fill','var(--sub)')).call(g=>g.selectAll('line,path').style('stroke','var(--line)'));
+  el.append('path').datum(valid).attr('fill','none').attr('stroke','var(--acc)').attr('stroke-width',2).attr('d',d3.line().x(d=>x(d[0])).y(d=>yv(d[1])));
+  el.append('line').attr('x1',x(Y[yi])).attr('x2',x(Y[yi])).attr('y1',4).attr('y2',H-18).attr('stroke','var(--ink)').attr('stroke-dasharray','3 3');
+}
+
+/* ---------- タブ ---------- */
+const TABS=[['heat','波紋の図'],['rank','上がった地点'],['about','しくみ']];
+function renderTabs(){$('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;track('change_view',{view:'hamon_'+S.tab});renderTabs();renderPanel()})}
+function renderPanel(){
+  const p=$('panel');if(!S.d){p.innerHTML='';return}
+  if(S.tab==='heat'){
+    p.innerHTML=`<p class="lead">東京駅からの距離（縦）と年（横）ごとの、前年からの変化の中央値。赤い帯が右下へ斜めに伸びるほど、値上がりの波が外へ広がったことを示します。マスを押すとその年に移ります。</p><svg id="heat" width="100%" height="230"></svg>`;
+    const el=d3.select('#heat'),W=el.node().getBoundingClientRect().width||390,L=62,T=4,cw=(W-L-4)/(Y.length-1),ch=22;
+    const cells=[];for(let b=0;b<BANDS.length;b++)for(let yi=1;yi<Y.length;yi++){const v=P.map((q,i)=>i).filter(i=>useOK(i)&&P[i][6]>=BANDS[b][0]&&P[i][6]<BANDS[b][1]).map(i=>{const a=price(i,yi-1),c=price(i,yi);return a&&c?c/a-1:null}).filter(x=>x!=null);cells.push({b,yi,v:v.length>=3?d3.median(v):null})}
+    el.selectAll('rect').data(cells).join('rect').attr('class','c').attr('x',d=>L+(d.yi-1)*cw).attr('y',d=>T+d.b*ch).attr('width',cw-.5).attr('height',ch-1)
+      .attr('fill',d=>d.v==null?'var(--mid)':d3.interpolateRdBu(.5-Math.max(-1,Math.min(1,d.v/.12))/2)).attr('stroke',d=>d.yi===S.yi?'var(--ink)':null)
+      .on('click',(e,d)=>{S.yi=d.yi;$('year').value=d.yi;update()}).append('title').text(d=>`${Y[d.yi]}年・${BANDS[d.b][0]}〜${BANDS[d.b][1]<999?BANDS[d.b][1]:''}km：${pct(d.v)}`);
+    el.selectAll('text.b').data(BANDS).join('text').attr('class','b').attr('x',L-4).attr('y',(d,b)=>T+b*ch+15).attr('text-anchor','end').text(d=>d[1]<999?`${d[0]}–${d[1]}km`:`${d[0]}km〜`);
+    el.selectAll('text.y').data(Y.filter((y,i)=>i>0&&y%5===0)).join('text').attr('class','y').attr('x',y=>L+(Y.indexOf(y)-1)*cw).attr('y',T+BANDS.length*ch+14).text(y=>y);
+  }
+  if(S.tab==='rank'){
+    const yi=S.yi,base=S.mode==='cum'?S.base:Math.max(0,yi-1);
+    const L=P.map((q,i)=>i).filter(i=>useOK(i)&&price(i,base)&&price(i,yi)&&yi>base).map(i=>[i,price(i,yi)/price(i,base)-1]).sort((a,b)=>b[1]-a[1]);
+    p.innerHTML=`<p class="lead">${Y[base]}年→${Y[yi]}年に上がった地点（上位30）と、下がった地点（下位10）。上の年と「色で見る」で変わります。</p><ul class="list">${L.slice(0,30).map(([i,v])=>`<li>${tb(i)}<span class="v" style="color:${col(v)}">${pct(v)}</span></li>`).join('')}</ul><h3 style="font-size:15px;margin:14px 0 4px">下がった地点</h3><ul class="list">${L.slice(-10).reverse().map(([i,v])=>`<li>${tb(i)}<span class="v" style="color:${col(v)}">${pct(v)}</span></li>`).join('')}</ul>`;
+  }
+  if(S.tab==='about'){p.innerHTML=`<div style="font-size:14px"><p><b>データ</b>：不動産情報ライブラリの地価公示のAPIは、1回に1つの年の「当年価格」と「前年価格」を返します。1年おきに取り、前年価格で間の年を埋めて、${Y[0]}年からの毎年の値段をそろえました。</p><p><b>同じ地点</b>：位置（約10m以内）が同じものを、年をまたいで同じ地点とみなしています。地点が選び直されたときは、別の地点として扱います。</p><p><b>波紋の図</b>：東京駅からの距離を8つの帯に分け、帯ごとに前年からの変化の中央値をとっています。地点が3つ未満のマスは灰色です。</p></div>`}
+  p.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>select(+b.dataset.sel));
+}
+function select(i){S.sel=i;track('select_stock',{ticker:P[i][3]+P[i][4],page:'hamon'});update();const[x,y]=proj([P[i][0],P[i][1]]),r=svg.node().getBoundingClientRect();svg.transition().duration(500).call(zoom.translateTo,x,y,[r.width/2,r.height/2])}
+function update(){paint();renderArt();renderTabs();renderPanel()}
+
+/* ---------- 入力 ---------- */
+$('year').oninput=()=>{S.yi=+$('year').value;update()};
+$('play').onclick=()=>{if(S.timer){clearInterval(S.timer);S.timer=null;$('play').textContent='▶ 再生';return}
+  if(!S.d)return;if(S.yi>=Y.length-1)S.yi=S.mode==='cum'?S.base+1:1;track('play',{page:'hamon'});$('play').textContent='❚❚ 止める';
+  S.timer=setInterval(()=>{if(S.yi>=Y.length-1){clearInterval(S.timer);S.timer=null;$('play').textContent='▶ 再生';return}S.yi++;$('year').value=S.yi;update()},700);update()};
+$('use').onchange=()=>{S.use=$('use').value;if(S.d)update()};
+$('mode').onchange=()=>{S.mode=$('mode').value;$('baseL').hidden=S.mode!=='cum';track('change_setting',{setting:'hamon_'+S.mode});if(S.d)update()};
+$('base').onchange=()=>{S.base=+$('base').value;if(S.d)update()};
+$('fileBtn').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{useData(JSON.parse(await f.text()),f.name)}catch(err){status('読み込めませんでした：'+err.message,true)}};
+const mw=$('mapWrap');mw.addEventListener('dragover',e=>{e.preventDefault();mw.classList.add('drag')});mw.addEventListener('dragleave',()=>mw.classList.remove('drag'));
+mw.addEventListener('drop',async e=>{e.preventDefault();mw.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)try{useData(JSON.parse(await f.text()),f.name)}catch(err){status('読み込めませんでした：'+err.message,true)}});
+{const g=$('guide');$('guideBtn').onclick=()=>{g.showModal();track('open_guide',{page:'hamon'})};g.querySelector('.gclose').onclick=()=>g.close();g.addEventListener('click',e=>{if(e.target===g)g.close()})}
+renderArt();renderTabs();renderPanel();
+fetch('hamon.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>useData(d,'公開データ')).catch(()=>status('データがまだありません。Colabで作った hamon.json を「データを読み込む」で選ぶか、地図の欄にドラッグしてください。'));
+}
+</script>
+</body>
+</html>
