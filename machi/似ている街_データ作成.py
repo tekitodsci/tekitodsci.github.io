@@ -246,6 +246,8 @@ def build(deal_feats, station_feats, pop_feats, prefs=都県):
             growth = median(m_rec) / median(m_old) - 1
         elif len(l_rec) >= 10 and len(l_old) >= 10:
             growth = median(l_rec) / median(l_old) - 1
+        if growth is not None and not (-0.6 <= growth <= 1.5):
+            growth = None                    # 物件の顔ぶれの偏りなどで極端な値は、判定できないとして外す
         mans = [d for d in L if d["kind"] == "mansion"]
         years_span = max(1.0, (latest // 10 - 開始 // 10) + (latest % 10 - 開始 % 10 + 1) / 4)
         pop = popsum(s["xy"], pgrid, years) if years else None
