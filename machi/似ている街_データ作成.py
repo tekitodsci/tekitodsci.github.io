@@ -125,25 +125,27 @@ def read_deal(p):
 
 
 # ---------------- 駅（乗降客数）を読む ----------------
+OPS = {"東日本旅客鉄道": "JR", "東海旅客鉄道": "JR東海", "東京地下鉄": "東京メトロ", "東京都": "都営", "京成電鉄": "京成",
+       "京浜急行電鉄": "京急", "東急電鉄": "東急", "小田急電鉄": "小田急", "京王電鉄": "京王", "西武鉄道": "西武",
+       "東武鉄道": "東武", "相模鉄道": "相鉄", "横浜市": "横浜市営", "首都圏新都市鉄道": "TX", "埼玉高速鉄道": "埼玉高速",
+       "東京臨海高速鉄道": "りんかい", "横浜高速鉄道": "みなとみらい", "北総鉄道": "北総", "新京成電鉄": "新京成"}
+
+
 def read_station(props):
-    """駅名・事業者・路線・最新の乗降客数を、項目名に頼りすぎずに取り出す。"""
-    name = line = op = None
-    nums = []
-    for k, v in props.items():
-        lk = k.lower()
-        if isinstance(v, str) and not re.fullmatch(r"[\d.,\s]*", v):
-            if name is None and ("001" in k or "station_name" in lk or "駅名" in k) and "code" not in lk and "c" != k[-1:]:
-                name = v
-            elif op is None and ("002" in k or "operat" in lk or "事業者" in k or "会社" in k):
-                op = v
-            elif line is None and ("003" in k or "line" in lk or "路線" in k):
-                line = v
-        else:
-            x = first_num(v)
-            if x is not None and x > 50 and "code" not in lk and "id" not in lk:
-                nums.append(x)
+    """駅名・駅グループ・事業者・路線と、最新年の乗降客数（重複でないもの）を取り出す。"""
+    name = props.get("S12_001_ja") or props.get("S12_001")
+    group = props.get("S12_001g")
+    op = props.get("S12_002_ja") or props.get("S12_002")
+    line = props.get("S12_003_ja") or props.get("S12_003")
+    years = sorted({int(m.group(1)) for k in props for m in [re.match(r"(\d{4})_passenger_count$", k)] if m}, reverse=True)
+    riders, dup = None, False
+    for y in years:
+        if str(props.get(f"{y}_data_availability_code", "1")) == "1" and first_num(props.get(f"{y}_passenger_count")):
+            riders = first_num(props.get(f"{y}_passenger_count"))
+            dup = str(props.get(f"{y}_duplicate_code", "1")) != "1"   # 1＝重複なし。ほかの路線と同じ数なら重複
+            break
     name = re.sub(r"駅$", "", nz(name)) if name else None
-    return name, op, line, (nums[-1] if nums else None)   # 項目は年の順に並ぶので、最後が最新年
+    return name, group, op, line, riders, dup
 
 
 # ---------------- 駅ごとにまとめる ----------------
@@ -154,22 +156,33 @@ def median(xs):
 
 def build(deal_feats, station_feats, pop_feats, prefs=都県):
     # 1) 駅：同じ名前で1.2km以内の点を1つの駅にまとめる（路線ごとの点が別々にあるため）
-    stations = []
+    stations, by_group = [], {}
     for f in station_feats:
-        g = f.get("geometry") or {}
-        c = centroid(g)
-        name, op, line, riders = read_station(f.get("properties") or {})
+        c = centroid(f.get("geometry") or {})
+        name, group, op, line, riders, dup = read_station(f.get("properties") or {})
         if not c or not name:
             continue
-        for s in stations:
-            if s["name"] == name and km(s["xy"], c) < 1.2:
-                s["pts"].append(c)
-                s["riders"] += riders or 0
-                if line and line not in s["lines"]:
-                    s["lines"].append(line)
-                break
-        else:
-            stations.append({"name": name, "xy": c, "pts": [c], "riders": riders or 0, "lines": [line] if line else []})
+        s = by_group.get(group) if group else None
+        if s is None:
+            s = next((t for t in stations if t["name"] == name and km(t["xy"], c) < 1.2), None)
+        if s is None:
+            s = {"name": name, "xy": c, "pts": [], "riders": 0, "riders_dup": 0, "lines": []}
+            stations.append(s)
+        if group:
+            by_group[group] = s
+        s["pts"].append(c)
+        if riders:
+            if dup:
+                s["riders_dup"] = max(s["riders_dup"], riders)
+            else:
+                s["riders"] += riders
+        op = OPS.get(op, op)
+        lab = f"{op}{line}" if op and line and op not in line else (line or "")
+        if lab and lab not in s["lines"]:
+            s["lines"].append(lab)
+    for s in stations:
+        if not s["riders"]:
+            s["riders"] = s["riders_dup"]
     for s in stations:
         s["xy"] = (sum(p[0] for p in s["pts"]) / len(s["pts"]), sum(p[1] for p in s["pts"]) / len(s["pts"]))
     # 2) 取引：取引の点（＝最寄り駅の位置）に近い駅へ振り分ける
@@ -211,7 +224,7 @@ def build(deal_feats, station_feats, pop_feats, prefs=都県):
             continue
         if years is None:
             ys = sorted({int(m.group(1)) for k in p for m in [re.fullmatch(r"PTN_(\d{4})", k)] if m})
-            years = (ys[0], ys[-1]) if len(ys) >= 2 else None
+            years = (ys[0], 2050 if 2050 in ys else ys[-1]) if len(ys) >= 2 else None
         pgrid[(round(c[0], 2), round(c[1], 2))].append((c, p))
     # 4) 指標
     latest = max((d["when"] for L in deals.values() for d in L), default=開始)
@@ -229,9 +242,9 @@ def build(deal_feats, station_feats, pop_feats, prefs=都県):
         l_rec = [d["unit"] for d in rec if d["kind"] == "land" and d["unit"]]
         l_old = [d["unit"] for d in old if d["kind"] == "land" and d["unit"]]
         growth = None
-        if len(m_rec) >= 5 and len(m_old) >= 5:
+        if len(m_rec) >= 10 and len(m_old) >= 10:
             growth = median(m_rec) / median(m_old) - 1
-        elif len(l_rec) >= 5 and len(l_old) >= 5:
+        elif len(l_rec) >= 10 and len(l_old) >= 10:
             growth = median(l_rec) / median(l_old) - 1
         mans = [d for d in L if d["kind"] == "mansion"]
         years_span = max(1.0, (latest // 10 - 開始 // 10) + (latest % 10 - 開始 % 10 + 1) / 4)

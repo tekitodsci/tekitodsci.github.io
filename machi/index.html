@@ -178,6 +178,7 @@ function useData(d,label){
     idx.forEach(([i],j)=>{Z[i][f.k]=Math.max(-3,Math.min(3,(vals[j]-m)/sd))});
     const sorted=vals.slice().sort((a,b)=>a-b);idx.forEach(([i],j)=>{PCT[i][f.k]=d3.bisectLeft(sorted,vals[j])/Math.max(1,sorted.length-1)});
   }
+  const py=d.pop_years;if(py){const f=FEATS.find(x=>x.k==='popchg');f.label=`800m圏の人口の増減（${py[0]}→${py[1]}年）`;FEATS.find(x=>x.k==='old').label=`${py[1]}年の65歳以上の割合`;$('colorBy').innerHTML='<option value="sim">似ている度（駅を選んだとき）</option>'+FEATS.map(f=>`<option value="${f.k}">${esc(f.label)}</option>`).join('')}
   const nm=ST.map(s=>s.name),dup=new Set(nm.filter((n,i)=>nm.indexOf(n)!==i));
   ST.forEach(s=>s.label=dup.has(s.name)?`${s.name}（${s.city}）`:s.name);
   $('names').innerHTML=ST.map(s=>`<option value="${esc(s.label)}">`).join('');
@@ -238,7 +239,9 @@ function labels(){
   if(!ST)return;let ids=[];
   if(S.sel!=null&&S.sims)ids=[S.sel,...ST.map((s,i)=>i).filter(i=>S.sims[i]!=null).sort((a,b)=>S.sims[b]-S.sims[a]).slice(0,10)];
   else ids=ST.map((s,i)=>i).sort((a,b)=>(ST[b].riders||0)-(ST[a].riders||0)).slice(0,14);
-  const fs=12/K;
+  const t=d3.zoomTransform(svg.node()),placed=[];
+  ids=ids.filter(i=>{const[x,y]=proj([ST[i].lon,ST[i].lat]),X=t.applyX(x),Y=t.applyY(y),w=ST[i].name.length*13+8;
+    if(placed.some(b=>X<b[0]+b[2]&&X+w>b[0]&&Math.abs(Y-b[1])<16))return false;placed.push([X,Y,w]);return true});
   gT.selectAll('text').data(ids,i=>i).join('text').attr('x',i=>proj([ST[i].lon,ST[i].lat])[0]+5/K).attr('y',i=>proj([ST[i].lon,ST[i].lat])[1]-5/K)
     .attr('font-size',i=>(i===S.sel?15:12)/K).attr('stroke-width',3.5/K).text(i=>ST[i].name);
 }
