@@ -149,18 +149,20 @@ const track=(event,params={})=>{try{(window.dataLayer=window.dataLayer||[]).push
 function status(m,err){$('status').textContent=m;$('status').classList.toggle('err',!!err)}
 const BANDS=[[0,5],[5,10],[10,15],[15,20],[20,30],[30,40],[40,60],[60,999]];
 const st=s=>s?String(s).replace(/駅$/,''):'';
+const nm=i=>{const c=P[i][3]||'',pl=P[i][4]||'';return pl&&!c.includes(pl)?c+pl:c};
 const S={d:null,yi:0,use:'0',mode:'yoy',base:null,sel:null,tab:'heat',timer:null};
 let P,Y,proj,K=1;
 
 /* ---------- データ ---------- */
 function useData(d,label){
   if(!d||!Array.isArray(d.points)||!Array.isArray(d.years))throw new Error('hamon.json の形式ではありません');
+  if(d.packed)d.points=d.points.map(q=>{const a=new Array(d.years.length).fill(null);q[8].forEach((v,k)=>a[q[7]+k]=v);return q.slice(0,7).concat([a])});
   S.d=d;P=d.points;Y=d.years;S.sel=null;
   $('year').max=Y.length-1;S.yi=Y.length-1;$('year').value=S.yi;
   $('base').innerHTML=Y.slice(0,-1).map((y,i)=>`<option value="${i}"${y===2013?' selected':''}>${y}年</option>`).join('');
   S.base=Math.max(0,Y.indexOf(2013));
   $('srcNote').textContent=d.source;
-  status(`${label}：首都圏の地価公示 ${P.length}地点、${Y[0]}〜${Y[Y.length-1]}年（作成 ${d.generated}）`);
+  const nLast=P.filter(q=>q[7][Y.length-1]).length;status(`${label}：首都圏の地価公示、${Y[0]}〜${Y[Y.length-1]}年（${Y[Y.length-1]}年は${nLast.toLocaleString()}地点。30年で入れ替わった地点を含め、延べ${P.length.toLocaleString()}地点。作成 ${d.generated}）`);
   track('load_data',{ticker_count:P.length,page:'hamon'});
   $('empty').hidden=true;$('scale').hidden=false;drawMap();update();
 }
@@ -185,7 +187,7 @@ function drawMap(){
   gR.selectAll('*').remove();
   for(const km of [10,20,40,60]){gR.append('circle').attr('class','ring').attr('cx',c[0]).attr('cy',c[1]).attr('r',km*k1);gR.append('text').attr('class','ringT').attr('x',c[0]+km*k1*.71+3).attr('y',c[1]-km*k1*.71).text(km+'km')}
   gD.selectAll('circle').data(P.map((p,i)=>i)).join('circle').attr('cx',i=>proj([P[i][0],P[i][1]])[0]).attr('cy',i=>proj([P[i][0],P[i][1]])[1]).attr('r',2.6)
-    .on('click',(e,i)=>{e.stopPropagation();select(i)}).append('title').text(i=>`${P[i][3]}${P[i][4]}（${st(P[i][5])}駅）`);
+    .on('click',(e,i)=>{e.stopPropagation();select(i)}).append('title').text(i=>`${nm(i)}（${st(P[i][5])}駅）`);
   svg.call(zoom.transform,d3.zoomIdentity);
 }
 function paint(){
@@ -197,12 +199,12 @@ function paint(){
   $('scaleLo').textContent='−'+(lim()*100)+'%';$('scaleHi').textContent='+'+(lim()*100)+'%';
   $('scaleBar').style.background=`linear-gradient(90deg,${d3.range(0,1.01,.1).map(t=>d3.interpolateRdBu(1-t)).join(',')})`;
   $('cap').textContent=`赤は値上がり、青は値下がり。点線の円は東京駅からの距離`;
-  gL.selectAll('text').data(S.sel!=null?[S.sel]:[]).join('text').attr('class','lb').attr('x',i=>proj([P[i][0],P[i][1]])[0]+6/K).attr('y',i=>proj([P[i][0],P[i][1]])[1]-6/K).attr('font-size',13/K).attr('stroke-width',3.5/K).text(i=>P[i][4]||P[i][3]);
+  gL.selectAll('text').data(S.sel!=null?[S.sel]:[]).join('text').attr('class','lb').attr('x',i=>proj([P[i][0],P[i][1]])[0]+6/K).attr('y',i=>proj([P[i][0],P[i][1]])[1]-6/K).attr('font-size',13/K).attr('stroke-width',3.5/K).text(i=>nm(i));
 }
 svg.on('click',()=>{if(S.sel==null)return;S.sel=null;update()});
 
 /* ---------- 地点・年の欄 ---------- */
-const tb=i=>`<button class="t" data-sel="${i}">${esc(P[i][3])}${esc(P[i][4])}<small>${P[i][5]?esc(st(P[i][5]))+'駅・':''}${P[i][6]}km</small></button>`;
+const tb=i=>`<button class="t" data-sel="${i}">${esc(nm(i))}<small>${P[i][5]?esc(st(P[i][5]))+'駅・':''}${P[i][6]}km</small></button>`;
 function summary(yi){
   const ch=P.map((p,i)=>i).filter(i=>useOK(i)).map(i=>{const a=price(i,yi-1),b=price(i,yi);return a&&b?b/a-1:null}).filter(v=>v!=null);
   return{med:d3.median(ch),up:ch.length?ch.filter(v=>v>0).length/ch.length:null,n:ch.length};
@@ -217,7 +219,7 @@ function renderArt(){
      <p class="lead" style="margin:0">地図の点を押すと、その地点の30年の値段の動きが出ます。</p>`;return}
   const i=S.sel,ps=P[i][7],valid=ps.map((v,k)=>[Y[k],v]).filter(x=>x[1]);
   const first=valid[0],last=valid[valid.length-1],cur=price(i,yi);
-  box.innerHTML=`<h2>${esc(P[i][3])}${esc(P[i][4])}</h2><div class="meta">${esc((S.d.uses||[])[P[i][2]]||'その他')} ・ ${P[i][5]?esc(st(P[i][5]))+'駅 ・ ':''}東京駅から${P[i][6]}km</div>
+  box.innerHTML=`<h2>${esc(nm(i))}の地点</h2><div class="meta">${esc((S.d.uses||[])[P[i][2]]||'その他')} ・ ${P[i][5]?esc(st(P[i][5]))+'駅 ・ ':''}東京駅から${P[i][6]}km</div>
    <div class="big"><div>${Y[yi]}年の値段<b>${cur?(cur/1e4).toFixed(1)+'万':'—'}</b>円/㎡</div><div>前年から<b>${pct(price(i,yi-1)&&cur?cur/price(i,yi-1)-1:null)}</b></div><div>${first[0]}年から<b>${pct(last[1]/first[1]-1)}</b>${last[0]}年まで</div></div>
    <svg id="spark" width="100%" height="120" aria-label="値段の動き"></svg>`;
   const el=d3.select('#spark'),W=el.node().getBoundingClientRect().width||380,H=120,x=d3.scaleLinear().domain([Y[0],Y[Y.length-1]]).range([30,W-8]),yv=d3.scaleLinear().domain([0,d3.max(valid,d=>d[1])*1.08]).range([H-18,6]);
@@ -250,7 +252,7 @@ function renderPanel(){
   if(S.tab==='about'){p.innerHTML=`<div style="font-size:14px"><p><b>データ</b>：不動産情報ライブラリの地価公示のAPIは、1回に1つの年の「当年価格」と「前年価格」を返します。1年おきに取り、前年価格で間の年を埋めて、${Y[0]}年からの毎年の値段をそろえました。</p><p><b>同じ地点</b>：位置（約10m以内）が同じものを、年をまたいで同じ地点とみなしています。地点が選び直されたときは、別の地点として扱います。</p><p><b>波紋の図</b>：東京駅からの距離を8つの帯に分け、帯ごとに前年からの変化の中央値をとっています。地点が3つ未満のマスは灰色です。</p></div>`}
   p.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>select(+b.dataset.sel));
 }
-function select(i){S.sel=i;track('select_stock',{ticker:P[i][3]+P[i][4],page:'hamon'});update();const[x,y]=proj([P[i][0],P[i][1]]),r=svg.node().getBoundingClientRect();svg.transition().duration(500).call(zoom.translateTo,x,y,[r.width/2,r.height/2])}
+function select(i){S.sel=i;track('select_stock',{ticker:nm(i),page:'hamon'});update();const[x,y]=proj([P[i][0],P[i][1]]),r=svg.node().getBoundingClientRect();svg.transition().duration(500).call(zoom.translateTo,x,y,[r.width/2,r.height/2])}
 function update(){paint();renderArt();renderTabs();renderPanel()}
 
 /* ---------- 入力 ---------- */
