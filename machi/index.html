@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-M48Z73PC');</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>似ている街さがし</title>
+<meta name="description" content="首都圏の駅ごとに、価格・値上がり・にぎわい・住まいの形・これからの人口をまとめ、ある駅と似ている街を探すページ。国土交通省「不動産情報ライブラリ」のデータを使っています。">
+<meta property="og:title" content="似ている街さがし"><meta property="og:description" content="この街が好きなら、ここも合うかも。首都圏の駅を、公開データで比べる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#141311);--panel:light-dark(#fff,#1d1c1a);--ink:light-dark(#1c1a17,#ece9e3);--sub:light-dark(#625d55,#a8a399);--line:light-dark(#ddd8ce,#34322e);--acc:light-dark(#b85c00,#ffa94d);--dot:light-dark(#b9b2a6,#57534c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;margin:0;line-height:1.2}
+button,input,select{font:inherit;color:inherit}
+button,select{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:38px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+input[type=text]{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;font-size:16px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:14px 18px 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+a.home{flex:0 0 100%;display:inline-flex;align-items:center;gap:7px;width:max-content;max-width:100%;font-size:13px;font-weight:700;color:var(--sub);text-decoration:none;margin-bottom:-4px}
+a.home svg{width:20px;height:20px;flex:none}a.home:hover{color:var(--ink)}
+header h1{font-size:26px;font-weight:900;margin-right:auto}
+header h1 small{display:block;font-size:13px;font-weight:500;color:var(--sub);margin-top:4px;font-family:inherit}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13.5px}
+#q{width:14em}
+#weights{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px 18px;border-bottom:1px solid var(--line);font-size:13px}
+#weights b{font-size:13px}
+#weights label{display:inline-flex;align-items:center;gap:6px}
+#weights input[type=range]{width:88px;accent-color:var(--acc)}
+#weights output{font-variant-numeric:tabular-nums;color:var(--sub);width:2.6em}
+#status{padding:6px 18px;font-size:13px;color:var(--sub);min-height:30px;border-bottom:1px solid var(--line)}
+#status.err{color:#c62828}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;height:calc(100vh - 230px);min-height:560px}
+#mapWrap{position:relative;overflow:hidden;border-right:1px solid var(--line)}
+#mapWrap.drag{outline:3px dashed var(--acc);outline-offset:-8px}
+#map{width:100%;height:100%;display:block;touch-action:none}
+#map circle{stroke:var(--bg);stroke-width:.6;cursor:pointer}
+#map circle.sel{stroke:var(--ink);stroke-width:2.5}
+#map text{fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;pointer-events:none;font-weight:700}
+#cap{position:absolute;left:12px;top:10px;right:12px;font-size:13px;color:var(--sub);pointer-events:none}
+#scale{position:absolute;right:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;width:210px}
+#scale .bar{height:10px;border-radius:5px;margin:4px 0 2px}
+#scale .ends{display:flex;justify-content:space-between;color:var(--sub)}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--sub);padding:24px}
+#empty h2{font-size:30px;color:var(--ink);margin-bottom:10px}
+#toArt{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 250px);background:var(--acc);color:light-dark(#fff,#1a1000);border:0;border-radius:999px;font-weight:700;font-size:13px;padding:6px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:901px){#toArt{display:none}}
+aside{overflow:auto;background:var(--panel)}
+aside section{padding:16px 18px;border-bottom:1px solid var(--line)}
+#art h2{font-size:24px}
+#art .meta{font-size:13px;color:var(--sub);margin:4px 0 10px}
+.mt{width:100%;border-collapse:collapse;font-size:13.5px}
+.mt td{padding:5px 0;border-bottom:1px dashed var(--line);vertical-align:middle}
+.mt td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;padding-left:8px}
+.mt .g{font-size:11.5px;color:var(--sub);display:block}
+.pct{position:relative;height:6px;border-radius:3px;background:var(--line);margin-top:4px}
+.pct i{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:var(--acc)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:8px 8px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 2px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+#panel{padding:14px 18px}
+p.lead{font-size:13px;color:var(--sub);margin:0 0 10px}
+.list{list-style:none;margin:0;padding:0}
+.list li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.list .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline}
+.list .v{font-variant-numeric:tabular-nums;font-weight:800;color:var(--acc)}
+.list .why{font-size:12px;color:var(--sub);margin-top:2px}
+.t{background:none;border:0;padding:0;min-height:0;text-align:left;cursor:pointer;font-weight:700;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.t:hover{text-decoration-color:var(--acc)}
+.t small{font-weight:500;color:var(--sub);margin-left:4px}
+footer{padding:8px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+#guideBtn{font-weight:700}
+#guide{width:min(680px,calc(100vw - 24px));max-height:min(86vh,900px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:0 12px 40px rgb(0 0 0/.25)}
+#guide::backdrop{background:rgb(0 0 0/.35)}
+#guide .gh{position:sticky;top:0;display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+#guide .gh h2{font-size:20px;margin:0 auto 0 0}
+#guide .gb{padding:6px 20px 20px;font-size:14.5px;line-height:1.75}
+#guide h3{font-size:16px;margin:18px 0 4px}#guide p{margin:0 0 6px}#guide ul{margin:4px 0 6px;padding-left:1.2em}
+#guide .warn{border-left:3px solid var(--line);padding-left:10px;color:var(--sub)}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#mapWrap{height:58vh;border-right:0;border-bottom:1px solid var(--line)}#scale{width:170px}}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M48Z73PC"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<header>
+  <a class="home" href="/" aria-label="つながりで読む（アプリの一覧へ）"><svg viewBox="0 0 20 20" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6"><line x1="5" y1="6" x2="15" y2="6"/><line x1="5" y1="6" x2="10" y2="15"/><line x1="15" y1="6" x2="10" y2="15"/></g><circle cx="5" cy="6" r="2.8" fill="#2f6fc0"/><circle cx="15" cy="6" r="2.8" fill="#2b8a3e"/><circle cx="10" cy="15" r="2.8" fill="#8e3fb5"/></svg>つながりで読む</a>
+  <h1>似ている街さがし<small>首都圏の駅を、価格・値上がり・にぎわい・住まいの形・これからの人口で比べる</small></h1>
+  <div class="ctl">
+    <input type="text" id="q" list="names" placeholder="駅名で探す（例：吉祥寺）" autocomplete="off" aria-label="駅名で探す"><datalist id="names"></datalist>
+    <label>色で見る <select id="colorBy"></select></label>
+    <button type="button" id="guideBtn">読むときのヒント</button>
+    <button id="fileBtn" type="button">データを読み込む</button><input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</header>
+<div id="weights" aria-label="何を重く見て比べるか"><b>何を重く見るか</b></div>
+<div id="status">データを読み込んでいます…</div>
+<main>
+  <div id="mapWrap">
+    <svg id="map" aria-label="首都圏の駅の地図"></svg>
+    <div id="cap"></div>
+    <div id="scale" hidden><div id="scaleT"></div><div class="bar" id="scaleBar"></div><div class="ends"><span id="scaleLo"></span><span id="scaleHi"></span></div></div>
+    <div id="empty"><div><h2>この街が好きなら、ここも</h2><p style="margin:0">駅名を入れると、その駅と似ている街が地図の上に浮かびます。</p></div></div>
+    <button type="button" id="toArt" hidden></button>
+  </div>
+  <aside>
+    <section id="art"></section>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="panel"></div>
+  </aside>
+</main>
+<footer>このサービスは、国土交通省不動産情報ライブラリのAPI機能を使用していますが、提供情報の最新性、正確性、完全性等が保証されたものではありません。
+出典：<span id="srcNote">国土交通省「不動産情報ライブラリ」</span>。数字は過去の取引と推計からまとめた目安で、物件や街の良し悪しを決めるものではありません。
+利用のされ方を知るため、Google アナリティクスを使っています（<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用について</a>）。</footer>
+
+<dialog id="guide" aria-labelledby="guideTitle"><div class="gh"><h2 id="guideTitle">読むときのヒント</h2><button type="button" class="gclose">閉じる</button></div><div class="gb">
+<h3>「似ている」は、選んだものさしの上での近さ</h3>
+<p>駅ごとに11の数字を出し、それぞれ「首都圏の駅の中でどのあたりか」にそろえてから、差の小さい駅を「似ている」としています。上の「何を重く見るか」を動かすと、ものさしが変わり、似ている駅の顔ぶれも変わります。0にした項目は比べません。</p>
+<h3>数字のもとと、その癖</h3>
+<ul>
+<li><b>価格</b>：実際に取引した人へのアンケートにもとづく「不動産取引価格情報」の、直近2年の中央値です。マンションは中古だけで、新築は入っていません。取引が少ない駅は出していません。</li>
+<li><b>値上がり</b>：2019〜2020年と直近2年の、マンション（なければ土地）の㎡単価の中央値の比較です。売れた物件の顔ぶれが変わると、それだけで上下します。</li>
+<li><b>取引の位置</b>：取引は物件の住所ではなく、最寄り駅に結びついています。駅から遠い物件も、その駅の数字に入っています。</li>
+<li><b>人口</b>：駅から800m圏の、国の将来推計（250m四方ごと）を合計したものです。推計なので、開発や再開発の予定は十分には入っていません。</li>
+</ul>
+<h3>似ていても、同じではない</h3>
+<p>数字に出ないもの、たとえば街の雰囲気、坂の多さ、治安、学校の評判、買い物の便利さは比べていません。候補を広げる入り口として使い、気になった街は実際に歩いて確かめてください。</p>
+<h3>災害のリスクは別に確かめる</h3>
+<p class="warn">この版では、洪水や土砂災害などのリスクを比べていません。住まいを選ぶときは、不動産情報ライブラリやハザードマップポータルサイトで、必ず個別に確かめてください。</p>
+</div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const track=(event,params={})=>{try{(window.dataLayer=window.dataLayer||[]).push({event,...params})}catch(e){}};
+function status(m,err){$('status').textContent=m;$('status').classList.toggle('err',!!err)}
+const GROUPS=[['price','価格'],['growth','値上がり'],['busy','にぎわい'],['home','住まいの形'],['future','これからの人口']];
+const FEATS=[
+ {k:'mansion',g:'price',label:'中古マンションの㎡単価',unit:'万円/㎡',log:true,fmt:v=>v.toFixed(0)},
+ {k:'land',g:'price',label:'土地の㎡単価',unit:'万円/㎡',log:true,fmt:v=>v.toFixed(0)},
+ {k:'growth',g:'growth',label:'値上がり（2019〜20年 → 直近2年）',unit:'%',fmt:v=>(v>0?'+':'')+v.toFixed(0)},
+ {k:'riders',g:'busy',label:'乗降客数（1日）',unit:'人',log:true,fmt:v=>v>=1e4?(v/1e4).toFixed(1)+'万':v.toFixed(0)},
+ {k:'deals',g:'busy',label:'取引の多さ（1年あたり）',unit:'件',log:true,fmt:v=>v.toFixed(0)},
+ {k:'commercial',g:'busy',label:'商業地域での取引の割合',unit:'%',fmt:v=>v.toFixed(0)},
+ {k:'house',g:'home',label:'戸建の取引の割合',unit:'%',fmt:v=>v.toFixed(0)},
+ {k:'family',g:'home',label:'60㎡以上のマンションの割合',unit:'%',fmt:v=>v.toFixed(0)},
+ {k:'age',g:'home',label:'売れたマンションの築年数（中央値）',unit:'年',fmt:v=>v.toFixed(0)},
+ {k:'popchg',g:'future',label:'800m圏の人口の増減（将来推計）',unit:'%',fmt:v=>(v>0?'+':'')+v.toFixed(0)},
+ {k:'old',g:'future',label:'将来の65歳以上の割合',unit:'%',fmt:v=>v.toFixed(0)}];
+const S={d:null,sel:null,w:Object.fromEntries(GROUPS.map(g=>[g[0],1])),color:'sim',tab:'sim',sims:null};
+let ST,Z,PCT;
+
+/* ---------- データ ---------- */
+function useData(d,label){
+  if(!d||!Array.isArray(d.stations))throw new Error('machi.json の形式ではありません');
+  S.d=d;ST=d.stations;S.sel=null;S.sims=null;
+  // そろえる（z値）と、順位（パーセンタイル）
+  Z=ST.map(()=>({}));PCT=ST.map(()=>({}));
+  for(const f of FEATS){
+    const idx=ST.map((s,i)=>[i,s[f.k]]).filter(x=>x[1]!=null&&isFinite(x[1])&&(!f.log||x[1]>0));
+    const vals=idx.map(x=>f.log?Math.log(x[1]):x[1]),m=d3.mean(vals),sd=d3.deviation(vals)||1;
+    idx.forEach(([i],j)=>{Z[i][f.k]=Math.max(-3,Math.min(3,(vals[j]-m)/sd))});
+    const sorted=vals.slice().sort((a,b)=>a-b);idx.forEach(([i],j)=>{PCT[i][f.k]=d3.bisectLeft(sorted,vals[j])/Math.max(1,sorted.length-1)});
+  }
+  const nm=ST.map(s=>s.name),dup=new Set(nm.filter((n,i)=>nm.indexOf(n)!==i));
+  ST.forEach(s=>s.label=dup.has(s.name)?`${s.name}（${s.city}）`:s.name);
+  $('names').innerHTML=ST.map(s=>`<option value="${esc(s.label)}">`).join('');
+  $('srcNote').textContent=d.source||'国土交通省「不動産情報ライブラリ」';
+  const per=p=>`${String(p).slice(0,4)}年${String(p).slice(4)}Q`;
+  status(`${label}：首都圏の${ST.length}駅。取引の期間 ${per(d.period[0])}〜${per(d.period[1])}（作成 ${d.generated}）`);
+  track('load_data',{ticker_count:ST.length,page:'machi'});
+  $('empty').hidden=true;$('scale').hidden=false;drawMap();refresh();
+}
+
+/* ---------- 似ている度 ---------- */
+function dist(a,b){
+  let num=0,den=0,groups=0;
+  for(const[g]of GROUPS){const w=S.w[g];if(!w)continue;let s=0,n=0;
+    for(const f of FEATS)if(f.g===g&&Z[a][f.k]!=null&&Z[b][f.k]!=null){const d=Z[a][f.k]-Z[b][f.k];s+=d*d;n++}
+    if(n){num+=w*s/n;den+=w;groups++}}
+  return groups>=2&&den?Math.sqrt(num/den):null;
+}
+function computeSims(){if(S.sel==null){S.sims=null;return}S.sims=ST.map((s,i)=>{if(i===S.sel)return null;const d=dist(S.sel,i);return d==null?null:Math.round(100*Math.exp(-d))})}
+function reasons(a,b){const close=[],far=[];
+  for(const f of FEATS){if(!S.w[f.g]||Z[a][f.k]==null||Z[b][f.k]==null)continue;const d=Z[b][f.k]-Z[a][f.k];
+    if(Math.abs(d)<.25)close.push(f);else if(Math.abs(d)>1)far.push([f,d])}
+  far.sort((x,y)=>Math.abs(y[1])-Math.abs(x[1]));
+  const short=f=>f.label.replace(/（.*?）/g,'');
+  return (close.length?'近い：'+close.slice(0,3).map(short).join('、'):'')+(far.length?(close.length?' ／ ':'')+'違う：'+far.slice(0,2).map(([f,d])=>short(f)+(d>0?'が高い':'が低い')).join('、'):'');
+}
+
+/* ---------- 地図 ---------- */
+const svg=d3.select('#map'),root=svg.append('g'),gD=root.append('g'),gT=root.append('g');
+let proj,K=1;
+const zoom=d3.zoom().scaleExtent([1,14]).on('zoom',e=>{root.attr('transform',e.transform);K=e.transform.k;gD.selectAll('circle').attr('r',d=>rad(d)/Math.sqrt(K)).attr('stroke-width',d=>(d===S.sel?2.5:.6)/K);labels()});
+svg.call(zoom).on('dblclick.zoom',null);
+const rad=i=>2.2+Math.sqrt((ST[i].riders||2000)/2e4)*1.6;
+function drawMap(){
+  const r=svg.node().getBoundingClientRect();
+  proj=d3.geoMercator().fitExtent([[20,40],[r.width-20,r.height-20]],{type:'MultiPoint',coordinates:ST.map(s=>[s.lon,s.lat])});
+  gD.selectAll('circle').data(ST.map((s,i)=>i)).join('circle')
+    .attr('cx',i=>proj([ST[i].lon,ST[i].lat])[0]).attr('cy',i=>proj([ST[i].lon,ST[i].lat])[1]).attr('r',rad)
+    .on('click',(e,i)=>{e.stopPropagation();select(i)}).append('title').text(i=>`${ST[i].label}（${ST[i].pref}${ST[i].city}）`);
+  svg.call(zoom.transform,d3.zoomIdentity);
+}
+function colorInfo(){
+  if(S.color==='sim'&&S.sims){const R=t=>d3.interpolateYlOrRd(.18+.82*t);return{f:v=>v==null?null:R(Math.max(0,Math.min(1,(v-20)/70))),val:i=>S.sims[i],t:'似ている度',lo:'似ていない',hi:'よく似ている',ramp:R}}
+  const k=S.color==='sim'?'mansion':S.color,f=FEATS.find(x=>x.k===k);
+  return{f:v=>v==null?null:d3.interpolateViridis(v),val:i=>PCT[i][k],t:f.label+'（首都圏での順位）',lo:'低い',hi:'高い',ramp:d3.interpolateViridis};
+}
+function paint(){
+  const c=colorInfo();
+  gD.selectAll('circle').attr('fill',i=>i===S.sel?'var(--ink)':(c.f(c.val(i))||'var(--dot)')).classed('sel',i=>i===S.sel)
+    .attr('opacity',i=>c.val(i)==null&&i!==S.sel?.45:1);
+  gD.selectAll('circle').filter(i=>i===S.sel).raise();
+  $('scaleT').textContent=c.t;$('scaleLo').textContent=c.lo;$('scaleHi').textContent=c.hi;
+  $('scaleBar').style.background=`linear-gradient(90deg,${d3.range(0,1.01,.1).map(t=>c.ramp(t)).join(',')})`;
+  $('cap').textContent=S.sel!=null?`「${ST[S.sel].label}」と似ている駅ほど濃い色。上位の駅に名前を出しています`:'丸の大きさは乗降客数。駅を選ぶと、似ている駅が色で浮かびます';
+  labels();
+}
+function labels(){
+  if(!ST)return;let ids=[];
+  if(S.sel!=null&&S.sims)ids=[S.sel,...ST.map((s,i)=>i).filter(i=>S.sims[i]!=null).sort((a,b)=>S.sims[b]-S.sims[a]).slice(0,10)];
+  else ids=ST.map((s,i)=>i).sort((a,b)=>(ST[b].riders||0)-(ST[a].riders||0)).slice(0,14);
+  const fs=12/K;
+  gT.selectAll('text').data(ids,i=>i).join('text').attr('x',i=>proj([ST[i].lon,ST[i].lat])[0]+5/K).attr('y',i=>proj([ST[i].lon,ST[i].lat])[1]-5/K)
+    .attr('font-size',i=>(i===S.sel?15:12)/K).attr('stroke-width',3.5/K).text(i=>ST[i].name);
+}
+svg.on('click',()=>{if(S.sel==null)return;S.sel=null;$('toArt').hidden=true;refresh()});
+
+/* ---------- 駅の欄 ---------- */
+const tb=i=>`<button class="t" data-sel="${i}">${esc(ST[i].name)}<small>${esc(ST[i].pref.replace(/[都県]$/,''))}・${esc(ST[i].city)}</small></button>`;
+function renderArt(){
+  const box=$('art');
+  if(!S.d){box.innerHTML='<p class="lead" style="margin:0">データを読み込むと、ここに駅の情報が出ます。</p>';return}
+  if(S.sel==null){box.innerHTML='<p class="lead" style="margin:0">駅名で探すか、地図の丸を押すと、その駅の数字と、似ている街がここに出ます。</p>';return}
+  const s=ST[S.sel];
+  box.innerHTML=`<h2>${esc(s.name)}</h2><div class="meta">${esc(s.pref)}${esc(s.city)}${s.lines&&s.lines.length?' ・ '+s.lines.map(esc).join('、'):''} ・ 取引 ${s.n}件</div>
+   <table class="mt">${GROUPS.map(([g,gl])=>FEATS.filter(f=>f.g===g).map((f,j)=>{const v=s[f.k],p=PCT[S.sel][f.k];
+     return`<tr><td>${j===0?`<span class="g">${gl}</span>`:''}${esc(f.label)}${p!=null?`<div class="pct" title="首都圏の駅の中での位置"><i style="left:calc(${(p*100).toFixed(0)}% - 1px)"></i></div>`:''}</td><td class="v">${v==null?'—':esc(f.fmt(v))+'<span style="font-weight:500;color:var(--sub);font-size:12px"> '+f.unit+'</span>'}</td></tr>`}).join('')).join('')}</table>
+   <p class="lead" style="margin:8px 0 0">線の上の印は、首都圏の駅の中での位置（左ほど低く、右ほど高い）。</p>`;
+  bind(box);
+}
+function bind(el){el.querySelectorAll('[data-sel]').forEach(b=>b.onclick=()=>select(+b.dataset.sel))}
+function select(i){S.sel=i;const t=$('toArt');t.textContent=`「${ST[i].name}」の数字と似ている街 ↓`;t.hidden=false;
+  if(S.color!=='sim'){S.color='sim';$('colorBy').value='sim'}track('select_stock',{ticker:ST[i].name,page:'machi'});refresh();
+  const [x,y]=proj([ST[i].lon,ST[i].lat]),r=svg.node().getBoundingClientRect();svg.transition().duration(500).call(zoom.translateTo,x,y,[r.width/2,r.height/2])}
+function refresh(){computeSims();paint();renderArt();renderTabs();renderPanel()}
+
+/* ---------- タブ ---------- */
+const TABS=[['sim','似ている街'],['rank','ランキング'],['about','しくみ']];
+function renderTabs(){$('tabs').innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;track('change_view',{view:'machi_'+S.tab});renderTabs();renderPanel()})}
+let rankKey='growth',rankDesc=true;
+function renderPanel(){
+  const p=$('panel');if(!S.d){p.innerHTML='';return}
+  if(S.tab==='sim'){
+    if(S.sel==null){p.innerHTML='<p class="lead">駅を選ぶと、似ている順に20駅を並べます。</p>';return}
+    const L=ST.map((s,i)=>i).filter(i=>S.sims[i]!=null).sort((a,b)=>S.sims[b]-S.sims[a]).slice(0,20);
+    p.innerHTML=`<p class="lead">「${esc(ST[S.sel].name)}」と似ている駅（上の「何を重く見るか」で変わります）。数字は似ている度で、100に近いほどよく似ています。</p><ul class="list">${L.map(i=>`<li><div class="row">${tb(i)}<span class="v">${S.sims[i]}</span></div><div class="why">${esc(reasons(S.sel,i))}</div></li>`).join('')}</ul>`;
+  }
+  if(S.tab==='rank'){
+    const f=FEATS.find(x=>x.k===rankKey),L=ST.map((s,i)=>i).filter(i=>ST[i][rankKey]!=null).sort((a,b)=>(rankDesc?-1:1)*(ST[a][rankKey]-ST[b][rankKey])).slice(0,30);
+    p.innerHTML=`<p class="lead"><select id="rk">${FEATS.map(x=>`<option value="${x.k}"${x.k===rankKey?' selected':''}>${esc(x.label)}</option>`).join('')}</select>
+      <button type="button" id="rd">${rankDesc?'高い順':'低い順'}</button></p><ul class="list">${L.map((i,n)=>`<li><div class="row"><span>${n+1}. ${tb(i)}</span><span class="v">${esc(f.fmt(ST[i][rankKey]))}<small style="font-weight:500;color:var(--sub)"> ${f.unit}</small></span></div></li>`).join('')}</ul>`;
+    $('rk').onchange=e=>{rankKey=e.target.value;renderPanel()};$('rd').onclick=()=>{rankDesc=!rankDesc;renderPanel()};
+  }
+  if(S.tab==='about'){p.innerHTML=`<div style="font-size:14px">
+    <p><b>駅ごとの数字</b>：不動産取引価格情報は、取引を物件の最寄り駅に結びつけて公開されています。それを駅ごとに集め、価格・値上がり・取引の多さ・住まいの形を出しました。乗降客数と、駅から800m圏の将来推計人口も加えています。</p>
+    <p><b>似ている度</b>：11の数字を「首都圏の駅の中でどのあたりか」にそろえ、5つのまとまり（価格、値上がり、にぎわい、住まいの形、これからの人口）ごとに差を測ります。それを「何を重く見るか」の重みで合わせ、差が小さいほど100に近くなるようにしています。比べられるまとまりが2つ未満の駅は出しません。</p>
+    <p><b>取引が少ない駅</b>：期間中の取引が20件に満たない駅は、数字がぶれやすいので入れていません。</p></div>`}
+  bind(p);
+}
+
+/* ---------- 入力 ---------- */
+$('weights').insertAdjacentHTML('beforeend',GROUPS.map(([g,l])=>`<label>${l}<input type="range" min="0" max="3" step="0.5" value="1" data-w="${g}"><output>1</output></label>`).join(''));
+$('weights').querySelectorAll('[data-w]').forEach(r=>r.oninput=()=>{S.w[r.dataset.w]=+r.value;r.nextElementSibling.textContent=r.value;if(S.d)refresh()});
+$('weights').querySelectorAll('[data-w]').forEach(r=>r.onchange=()=>track('change_setting',{setting:'machi_w_'+r.dataset.w+'_'+r.value}));
+$('colorBy').innerHTML='<option value="sim">似ている度（駅を選んだとき）</option>'+FEATS.map(f=>`<option value="${f.k}">${esc(f.label)}</option>`).join('');
+$('colorBy').onchange=()=>{S.color=$('colorBy').value;if(S.d)paint()};
+function findSt(v){v=v.trim().replace(/駅$/,'');if(!v)return null;let i=ST.findIndex(s=>s.label===v||s.name===v);if(i<0)i=ST.findIndex(s=>s.name.startsWith(v));if(i<0)i=ST.findIndex(s=>s.name.includes(v));return i<0?null:i}
+$('q').addEventListener('change',()=>{if(!S.d)return;const i=findSt($('q').value);if(i==null){status(`「${$('q').value}」は見つかりませんでした（取引が少ない駅は入っていません）`,true);return}$('q').value='';select(i)});
+$('toArt').onclick=()=>$('art').scrollIntoView({behavior:'smooth',block:'start'});
+$('fileBtn').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{useData(JSON.parse(await f.text()),f.name)}catch(err){status('読み込めませんでした：'+err.message,true)}};
+const mw=$('mapWrap');mw.addEventListener('dragover',e=>{e.preventDefault();mw.classList.add('drag')});mw.addEventListener('dragleave',()=>mw.classList.remove('drag'));
+mw.addEventListener('drop',async e=>{e.preventDefault();mw.classList.remove('drag');const f=e.dataTransfer.files[0];if(f)try{useData(JSON.parse(await f.text()),f.name)}catch(err){status('読み込めませんでした：'+err.message,true)}});
+{const g=$('guide');$('guideBtn').onclick=()=>{g.showModal();track('open_guide',{page:'machi'})};g.querySelector('.gclose').onclick=()=>g.close();g.addEventListener('click',e=>{if(e.target===g)g.close()})}
+renderArt();renderTabs();renderPanel();
+fetch('machi.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>useData(d,'公開データ')).catch(()=>status('データがまだありません。Colabで作った machi.json を「データを読み込む」で選ぶか、地図の欄にドラッグしてください。'));
+}
+</script>
+</body>
+</html>
