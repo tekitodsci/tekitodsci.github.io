@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-M48Z73PC');</script>
+<!-- End Google Tag Manager -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>土地の履歴書・住まいの点検表</title>
+<meta name="description" content="住所を入れると、その土地の値段の歴史・都市計画・災害のリスク・暮らし・これからの人口を1枚にまとめる道具と、候補地をくらべる点検表。">
+<meta property="og:title" content="土地の履歴書・住まいの点検表"><meta property="og:description" content="住所から、土地の来歴と性格を1枚にまとめる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f2,#131312);--panel:light-dark(#fff,#1c1c1a);--ink:light-dark(#1b1a18,#ebe9e4);--sub:light-dark(#605c55,#a6a29a);--line:light-dark(#dcd8d0,#33322f);--acc:light-dark(#7a4a1e,#e0a56b)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.8 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif}
+h1,h2{font-family:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;line-height:1.3}
+a{color:inherit}
+main{max-width:780px;margin:0 auto;padding:18px 20px 56px}
+a.home{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--sub);text-decoration:none}
+a.home svg{width:20px;height:20px}a.home:hover{color:var(--ink)}
+h1{font-size:clamp(28px,5vw,40px);margin:22px 0 6px}
+.lead{color:var(--sub);margin:0 0 26px}
+h2{font-size:21px;margin:38px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:18px;font-family:"Zen Kaku Gothic New",sans-serif}
+.card p{margin:0;font-size:14px;color:var(--sub)}
+.card .go{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.btn{display:inline-block;padding:6px 12px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:600}
+.btn.main{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#1b1a18)}
+.btn:hover{border-color:var(--acc)}
+ol,ul{padding-left:1.3em}li{margin:4px 0}
+.note{font-size:13px;color:var(--sub)}
+footer{max-width:780px;margin:0 auto;padding:16px 20px 40px;font-size:12.5px;color:var(--sub);border-top:1px solid var(--line)}
+code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:.9em}
+</style>
+</head>
+<body>
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M48Z73PC"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<main>
+<a class="home" href="/" aria-label="つながりで読む（アプリの一覧へ）"><svg viewBox="0 0 20 20" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6"><line x1="5" y1="6" x2="15" y2="6"/><line x1="5" y1="6" x2="10" y2="15"/><line x1="15" y1="6" x2="10" y2="15"/></g><circle cx="5" cy="6" r="2.8" fill="#2f6fc0"/><circle cx="15" cy="6" r="2.8" fill="#2b8a3e"/><circle cx="10" cy="15" r="2.8" fill="#8e3fb5"/></svg>つながりで読む</a>
+<h1>土地の履歴書<br>住まいの点検表</h1>
+<p class="lead">住所を入れると、その土地の値段の歴史、都市計画、災害のリスク、まわりの暮らし、これからの人口を1枚にまとめます。国土交通省の不動産情報ライブラリのデータを使っています。</p>
+
+<div class="cards">
+  <div class="card"><h3>土地の履歴書</h3><p>1つの住所を深く調べます。1995年からの地価の動き、昔の空中写真や旧版地図へのリンク、用途地域、浸水や液状化の想定、学校区、250m四方の将来人口まで。</p>
+    <div class="go"><a class="btn main" href="sample_rireki.html">見本を見る（浦安市今川）</a><a class="btn" href="土地の履歴書_作成.py" download>スクリプト</a></div></div>
+  <div class="card"><h3>住まいの点検表</h3><p>候補の住所を2〜5つ、同じ物差しで並べます。気をつけたい項目に色がつき、数で見くらべられます。</p>
+    <div class="go"><a class="btn main" href="sample_tenken.html">見本を見る（浦安・成城・美しが丘）</a><a class="btn" href="住まいの点検表_作成.py" download>スクリプト</a></div></div>
+</div>
+
+<h2>どう使うか</h2>
+<ul>
+<li><b>土地や家の来歴を調べるとき</b>：実家や先祖の土地が、田畑だったのか、埋め立てられたのか、いつ宅地になったのか。空中写真と旧版地図で姿を、地価で値段の移り変わりをたどれます。</li>
+<li><b>住まいを選ぶとき</b>：候補地の災害リスク、建てられるもの、これからの人口を、同じ物差しでくらべられます。</li>
+<li><b>相続や住み替えの前に</b>：その土地の性格を、ひととおり押さえておけます。</li>
+</ul>
+
+<h2>見本から読めること</h2>
+<p>浦安市今川の地価は、2010年の31.2万円/㎡から2015年に25.0万円/㎡へ、約2割下がりました。2011年の震災で液状化が起きた地域です。その後は戻り、2026年には37.4万円/㎡と震災前を超えています。地形の区分は「埋立地」、高潮では1〜3mの浸水が想定されています。数字と地形を並べると、土地の来歴が見えてきます。</p>
+
+<h2>自分で動かすには</h2>
+<p>住所はお客さんや自分の個人情報になりうるので、このページで入力する形にはしていません。スクリプトを自分の手元（Google Colab）で動かすと、報告書が手元にダウンロードされるだけで、住所はどこにも送られません（位置への変換に国土地理院の住所検索を使います）。</p>
+<ol>
+<li><a href="https://www.reinfolib.mlit.go.jp/" target="_blank" rel="noopener">不動産情報ライブラリ</a>で、APIの利用申請をしてキーを受け取ります（無料）。</li>
+<li>スクリプトをダウンロードし、<a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a>の1つのセルに貼ります。</li>
+<li>いちばん上の <code>APIキー</code> と <code>住所</code>（点検表は <code>住所たち</code>）を書き換えて実行します。1〜3分で、印刷できるHTMLができます。</li>
+</ol>
+
+<h2>読むときの注意</h2>
+<ul class="note">
+<li>地価公示・地価調査は、決まった地点の評価です。その住所そのものの値段ではありません。</li>
+<li>想定区域の「なし」は、公表されている区域に入っていないという意味で、安全を保証するものではありません。最新のハザードマップは市区町村の資料で確かめてください。</li>
+<li>災害履歴のデータは収録が限られます。浦安の2011年の液状化も入っていませんでした。「記録なし」は、災害がなかったという意味ではありません。</li>
+<li>住所検索は番地の位置がずれることがあります。区域の境目に近い土地は、地図で目で確かめてください。</li>
+</ul>
+</main>
+<footer>このサービスは、国土交通省不動産情報ライブラリのAPI機能を使用していますが、提供情報の最新性、正確性、完全性等が保証されたものではありません。出典：国土交通省「不動産情報ライブラリ」、国土地理院。利用のされ方を知るため、Google アナリティクスを使っています（<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Googleによるデータの使用について</a>）。</footer>
+</body>
+</html>
